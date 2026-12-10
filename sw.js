@@ -2,7 +2,7 @@
  * 네트워크 우선, 실패하면 캐시. 온라인일 때는 항상 최신 파일을 받는다.
  * 파일을 새로 올리면 VERSION 숫자를 올려서 예전 캐시를 지운다.
  */
-const VERSION = 'hwarang-attendance-v1';
+const VERSION = 'hwarang-attendance-v2';
 const ASSETS = [
   './',
   './index.html',

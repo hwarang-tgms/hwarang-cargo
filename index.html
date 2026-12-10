@@ -1149,6 +1149,7 @@
         <button class="admin-btn" id="openTimesBtn" type="button">⏰ 수련시간</button>
         <button class="admin-btn" id="openExportBtn" type="button">📤 기록 저장</button>
         <button class="admin-btn" id="openSettingsBtn" type="button">🎙️ 목소리·문구</button>
+        <button class="admin-btn" id="openPinChangeBtn" type="button">🔑 비밀번호</button>
         <button class="admin-btn" id="resetTodayBtn" type="button">🔄 출결 초기화</button>
         <button class="admin-btn lock" id="lockAdminBtn" type="button">🔒 잠금</button>
       </div>
@@ -1411,6 +1412,28 @@
 
       <div class="modal-actions">
         <button class="btn-full btn-save" id="saveSettingsBtn" type="button">설정 저장하기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 관리자 비밀번호 변경 모달 -->
+  <div class="modal-backdrop" id="pinChangeModal">
+    <div class="modal-sheet" style="max-width:360px;">
+      <div class="modal-head">
+        <h2 class="modal-title">🔑 관리자 비밀번호 변경</h2>
+        <button class="close-btn" id="closePinChangeModal" type="button">✕</button>
+      </div>
+      <div class="field-group">
+        <label class="field-label" for="pinNew1">새 비밀번호 (숫자 4자리)</label>
+        <input class="text-input" id="pinNew1" type="password" inputmode="numeric" maxlength="4" placeholder="예: 1234" />
+      </div>
+      <div class="field-group">
+        <label class="field-label" for="pinNew2">새 비밀번호 확인</label>
+        <input class="text-input" id="pinNew2" type="password" inputmode="numeric" maxlength="4" placeholder="한 번 더 입력" />
+      </div>
+      <div id="pinChangeError" style="font-size:12.5px; color:var(--danger); min-height:18px; margin-bottom:6px;"></div>
+      <div class="modal-actions">
+        <button class="btn-full btn-save" id="savePinChangeBtn" type="button">비밀번호 변경하기</button>
       </div>
     </div>
   </div>
@@ -2673,6 +2696,37 @@
       saveSettings(updated);
       document.getElementById('settingsModal').classList.remove('open');
       renderAll();
+    });
+
+    document.getElementById('openPinChangeBtn').addEventListener('click', () => {
+      if (!adminUnlocked) return;
+      document.getElementById('pinNew1').value = '';
+      document.getElementById('pinNew2').value = '';
+      document.getElementById('pinChangeError').textContent = '';
+      document.getElementById('pinChangeModal').classList.add('open');
+      setTimeout(() => document.getElementById('pinNew1').focus(), 100);
+    });
+
+    document.getElementById('closePinChangeModal').addEventListener('click', () => {
+      document.getElementById('pinChangeModal').classList.remove('open');
+    });
+
+    document.getElementById('savePinChangeBtn').addEventListener('click', () => {
+      const p1 = document.getElementById('pinNew1').value.trim();
+      const p2 = document.getElementById('pinNew2').value.trim();
+      const errEl = document.getElementById('pinChangeError');
+      if (!/^\d{4}$/.test(p1)) {
+        errEl.textContent = '숫자 4자리로 입력해 주세요.';
+        return;
+      }
+      if (p1 !== p2) {
+        errEl.textContent = '두 비밀번호가 서로 달라요.';
+        return;
+      }
+      const prev = loadSettings();
+      saveSettings({ ...prev, pin: p1 });
+      document.getElementById('pinChangeModal').classList.remove('open');
+      alert('관리자 비밀번호가 변경되었습니다.');
     });
 
     // Times management modal
